@@ -62,6 +62,8 @@ pub struct Level {
     pub width: usize,
     pub height: usize,
     pub cells: Vec<Cell>,
+    /// Original characters, row-major (ragged rows padded with 'x').
+    pub chars: Vec<char>,
 }
 
 impl Level {
@@ -70,6 +72,10 @@ impl Level {
             return None;
         }
         Some(self.cells[y as usize * self.width + x as usize])
+    }
+
+    pub fn raw(&self, x: usize, y: usize) -> char {
+        self.chars[y * self.width + x]
     }
 
     pub fn param_i32(&self, key: &str) -> Option<i32> {
@@ -97,17 +103,18 @@ pub fn parse(text: &str) -> Vec<Level> {
             }
             let width = rows.iter().map(|r| r.chars().count()).max().unwrap_or(0);
             let height = rows.len();
-            let mut cells = Vec::with_capacity(width * height);
+            let mut chars = Vec::with_capacity(width * height);
             for r in &rows {
                 let mut n = 0;
                 for c in r.chars() {
-                    cells.push(Cell::from_char(c));
+                    chars.push(c);
                     n += 1;
                 }
                 // Pad ragged rows with earth.
-                cells.extend(std::iter::repeat_n(Cell::Earth, width - n));
+                chars.extend(std::iter::repeat_n('x', width - n));
             }
-            levels.push(Level { number, params, width, height, cells });
+            let cells = chars.iter().map(|&c| Cell::from_char(c)).collect();
+            levels.push(Level { number, params, width, height, cells, chars });
         }
     };
 

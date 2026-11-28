@@ -5,6 +5,7 @@
 //! (or tap the left/right screen edge) switch levels.
 
 mod bmp;
+mod sim;
 mod earth;
 mod level;
 
