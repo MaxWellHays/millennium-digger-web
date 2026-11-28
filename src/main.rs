@@ -8,6 +8,7 @@ mod earth;
 mod level;
 mod music;
 mod password;
+mod platform;
 mod render;
 mod settings;
 mod sim;
@@ -161,6 +162,7 @@ async fn main() {
     let menu_target = render_target(MENU_W as u32, MENU_H as u32);
     menu_target.texture.set_filter(FilterMode::Linear);
     let mut acc = 0.0f64;
+    let mut prev_pad = platform::Pad::default();
 
     // Native dev convenience: `cargo run -- <level>` starts Baby at that level.
     if let Some(n) = std::env::args().nth(1).and_then(|a| a.parse::<usize>().ok()) {
@@ -179,7 +181,9 @@ async fn main() {
         };
         let pointer = if controls.consumed_touch() { ui::Pointer::default() } else { ui::pointer(layout.game, fw, fh) };
 
-        if controls.menu_pressed() {
+        // Gamepad (Options → Game settings → Joystick).
+        let pad = if app.settings.gamepad { platform::gamepad() } else { platform::Pad::default() };
+        if controls.menu_pressed() || (pad.menu && !prev_pad.menu) {
             app.pause();
         }
         if let Some((mode, level, score, lives)) = app.update(&ui, pointer, dt) {
@@ -205,6 +209,11 @@ async fn main() {
         let ticks = (acc.floor() as i32).clamp(0, MAX_TICKS_PER_FRAME);
         acc -= acc.floor();
         let mut input = keyboard_input();
+        if input.dir.is_none() {
+            input.dir = if pad.left { Some(LEFT) } else if pad.right { Some(RIGHT) } else if pad.up { Some(UP) } else if pad.down { Some(DOWN) } else { None };
+        }
+        input.fire |= pad.fire;
+        prev_pad = pad;
         let t = controls.input();
         if t.dir.is_some() {
             input.dir = t.dir;
@@ -213,6 +222,13 @@ async fn main() {
         app.tick_game(&assets, ticks, input);
         let volume = app.settings.sound_volume as f32 / 255.0;
         if let Some(s) = app.game_session() {
+            // Short vibration on phones when Digger dies or the level ends.
+            if s.world.events.iter().any(|e| matches!(e, Event::Play(sim::Sound::DigKill))) {
+                platform::vibrate(120);
+            }
+            if s.world.events.iter().any(|e| matches!(e, Event::Play(sim::Sound::DigVictory))) {
+                platform::vibrate(60);
+            }
             handle_events(&assets, &mut s.world.events, volume);
         }
 

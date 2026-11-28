@@ -19,7 +19,7 @@ cargo build -j "${CARGO_BUILD_JOBS:-6}" --target wasm32-unknown-unknown "${args[
 
 rm -rf dist
 mkdir -p dist
-cp web/index.html web/mq_js_bundle.js web/storage.js web/music.js web/pwa.js web/manifest.webmanifest web/favicon.ico dist/
+cp web/index.html web/mq_js_bundle.js web/storage.js web/music.js web/input.js web/pwa.js web/manifest.webmanifest web/favicon.ico dist/
 cp -r web/icons dist/icons
 cp "target/wasm32-unknown-unknown/$profile/millennium-digger.wasm" dist/
 cp -r assets dist/assets
