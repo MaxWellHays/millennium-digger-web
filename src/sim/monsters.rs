@@ -293,10 +293,10 @@ fn step(world: &mut World, i: usize) {
     let m = &mut world.monsters.list[i];
     m.stuck += 1;
     match m.dir {
-        LEFT => m.x = (m.x - 1.0).max(0.0),
-        RIGHT => m.x = (m.x + 1.0).min(fw - SIZE),
-        UP => m.y = (m.y - 1.0).max(0.0),
-        DOWN => m.y = (m.y + 1.0).min(fh - SIZE),
+        LEFT => m.x = (m.x - 1.0).max(4.0),
+        RIGHT => m.x = (m.x + 1.0).min(fw - SIZE - 4.0),
+        UP => m.y = (m.y - 1.0).max(4.0),
+        DOWN => m.y = (m.y + 1.0).min(fh - SIZE - 4.0),
         _ => {}
     }
     let (x, y) = m.ipos();

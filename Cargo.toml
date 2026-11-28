@@ -6,7 +6,7 @@ description = "Browser (WebAssembly) port of Millennium Digger: The Artful Machi
 license = "MIT"
 
 [dependencies]
-macroquad = "0.4.16"
+macroquad = { version = "0.4.16", features = ["audio"] }
 
 # Keep debug builds light (machine build-safety rules: avoid huge debug binaries).
 [profile.dev]

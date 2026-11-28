@@ -1,0 +1,3 @@
+[target.wasm32-unknown-unknown]
+# quad-snd (macroquad audio) imports its JS functions as plain extern "C".
+rustflags = ["-C", "link-arg=--allow-undefined"]

@@ -101,12 +101,14 @@ impl Digger {
         self.y -= 0.0;
     }
 
+    /// One step; positions stay within the grid-aligned extremes
+    /// (4 px from each edge) so turns are always possible at the border.
     fn step(&mut self, dir: u8, w: f64, h: f64) {
         match dir {
-            LEFT => self.x = (self.x - self.speed).max(0.0),
-            RIGHT => self.x = (self.x + self.speed).min(w - SIZE),
-            UP => self.y = (self.y - self.speed).max(0.0),
-            DOWN => self.y = (self.y + self.speed).min(h - SIZE),
+            LEFT => self.x = (self.x - self.speed).max(4.0),
+            RIGHT => self.x = (self.x + self.speed).min(w - SIZE - 4.0),
+            UP => self.y = (self.y - self.speed).max(4.0),
+            DOWN => self.y = (self.y + self.speed).min(h - SIZE - 4.0),
             _ => {}
         }
     }
@@ -114,10 +116,10 @@ impl Digger {
     /// Push the digger `px` pixels in a direction (`fn_mover_push`).
     pub fn push(&mut self, dir: u8, px: f64, w: f64, h: f64) {
         match dir {
-            LEFT => self.x = (self.x - px).max(0.0),
-            RIGHT => self.x = (self.x + px).min(w - SIZE),
-            UP => self.y = (self.y - px).max(0.0),
-            DOWN => self.y = (self.y + px).min(h - SIZE),
+            LEFT => self.x = (self.x - px).max(4.0),
+            RIGHT => self.x = (self.x + px).min(w - SIZE - 4.0),
+            UP => self.y = (self.y - px).max(4.0),
+            DOWN => self.y = (self.y + px).min(h - SIZE - 4.0),
             _ => {}
         }
     }
