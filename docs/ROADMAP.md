@@ -98,6 +98,10 @@ Playable on desktop **and** phone from the first playable build.
     while playing, auto-pause when the tab is hidden, no zoom/scroll gestures.
 32. Installable PWA: manifest, offline caching, home-screen install on iOS and
     Android, automatic updates.
+    - **Favicon and app icons from the original game icon** (`Digger.ico` from
+      the RU release / the icon resource in `Digger.exe`): `favicon.ico`, PNG
+      sizes for the manifest and `apple-touch-icon`, upscaled cleanly
+      (nearest-neighbour or redrawn) for the large sizes.
 33. Performance: steady 60 fps on mid-range phones, crisp at high DPR,
     reasonable battery use (synth CPU budget included).
 
