@@ -70,7 +70,7 @@ impl Ui {
                 None => (load_bytes(&format!("interface/{name}.{ext}")).await?, *ext),
             };
             let (w, h, mut rgba) = decode_any(&data, e)?;
-            if name.starts_with("m_fon") || name.starts_with("qmf_") || name == "logo" || name.starts_with("hsc_") {
+            if name.starts_with("m_fon") || name.starts_with("qmf_") || *name == "logo" || name.starts_with("hsc_") {
                 // Backgrounds and dialogs are opaque.
                 rgba.chunks_exact_mut(4).for_each(|p| p[3] = 255);
             }

@@ -17,5 +17,5 @@ unless stated otherwise.
 | [Bonuses](bonuses.md) | spawning, lifetimes, pickup, all effects done |
 | [Sprite sheets](sprites.md) | layouts done; variant rules TBD |
 | HUD | – |
-| Menus, passwords, high scores, settings | – |
+| [Menus, dialogs, passwords, high scores](menus.md) | layout, dialogs, password algorithm done |
 | Sound and music triggers | – |

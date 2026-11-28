@@ -155,6 +155,7 @@ pub struct App {
     pending_start: Option<(u8, usize, i32, i32)>,
     last_scores_mode: usize,
     pub quit_to_title: bool,
+    last_pointer: Option<Vec2>,
 }
 
 /// What the frame should show and which virtual size it uses.
@@ -215,8 +216,12 @@ fn draw_keyboard(ui: &Ui, origin: Vec2, pointer: Pointer) {
             let over = pointer.pos.is_some_and(|p| hit(p, x, y, KEY, KEY));
             draw_rectangle(x + 2.0, y + 2.0, KEY - 4.0, KEY - 4.0, Color::new(0.0, 0.0, 0.0, if over { 0.75 } else { 0.55 }));
             match ch {
-                '<' => draw_text("DEL", x + 6.0, y + 28.0, 20.0, WHITE),
-                '>' => draw_text("OK", x + 10.0, y + 28.0, 22.0, YELLOW),
+                '<' => {
+                    draw_text("DEL", x + 6.0, y + 28.0, 20.0, WHITE);
+                }
+                '>' => {
+                    draw_text("OK", x + 10.0, y + 28.0, 22.0, YELLOW);
+                }
                 _ => {
                     ui.draw_text(&ch.to_string(), x + 11.0, y + 9.0, over);
                 }
@@ -267,6 +272,7 @@ impl App {
             pending_start: None,
             last_scores_mode: 1,
             quit_to_title: false,
+            last_pointer: None,
         }
     }
 
@@ -352,6 +358,16 @@ impl App {
     /// Per-frame update of non-game screens and game dialogs. Returns a game
     /// start request (mode, level, score, lives) when one is made.
     pub fn update(&mut self, ui: &Ui, pointer: Pointer, dt: f32) -> Option<(u8, usize, i32, i32)> {
+        // Hover only counts when the pointer moved (or on a press), so a
+        // resting mouse doesn't fight the keyboard selection.
+        let moved = match (pointer.pos, self.last_pointer) {
+            (Some(a), Some(b)) => a.distance(b) > 0.5,
+            (Some(_), None) => true,
+            _ => false,
+        };
+        self.last_pointer = pointer.pos;
+        let hover = if moved || pointer.pressed { pointer } else { Pointer { pos: None, pressed: false } };
+        let pointer = Pointer { pos: hover.pos, pressed: pointer.pressed };
         let keys_any = is_key_pressed(KeyCode::Enter) || is_key_pressed(KeyCode::Space) || is_key_pressed(KeyCode::Escape);
         let screen = std::mem::replace(&mut self.screen, Screen::Splash(0.0));
         self.screen = match screen {
@@ -704,9 +720,14 @@ impl App {
             Screen::Scores(mode) => {
                 ui.draw("m_fon_highscores", 0.0, 0.0);
                 let header = ["hsc_cool", "hsc_baby", "hsc_classic"][(*mode).min(2)];
-                ui.draw(header, 0.0, 130.0 - 40.0 + 0.0);
-                for (i, e) in self.scores.tables[(*mode).min(2)].iter().enumerate() {
-                    let y = 140.0 + i as f32 * 30.0;
+                ui.draw(header, 0.0, 130.0);
+                let table = &self.scores.tables[(*mode).min(2)];
+                if table.is_empty() {
+                    let t = "NO SCORES YET";
+                    ui.draw_text(t, 320.0 - Ui::text_width(t) / 2.0, 260.0, false);
+                }
+                for (i, e) in table.iter().enumerate() {
+                    let y = 180.0 + i as f32 * 28.0;
                     ui.draw_text(&format!("{}", i + 1), 60.0, y, false);
                     ui.draw_text(&e.name, 110.0, y, i == 0);
                     let s = e.score.to_string();

@@ -12,6 +12,8 @@ use crate::{VIEW_H, VIEW_W};
 
 pub struct Layout {
     pub game: Rect,
+    /// Pause / menu button (top-right corner of the screen).
+    pub menu_button: Rect,
     pub show_controls: bool,
     pub pad_centre: Vec2,
     pub pad_radius: f32,
@@ -21,11 +23,23 @@ pub struct Layout {
 
 impl Layout {
     pub fn compute(sw: f32, sh: f32, touch: bool) -> Layout {
+        let mut l = Self::compute_inner(sw, sh, touch);
+        let size = (sw.min(sh) * 0.09).max(36.0);
+        if touch {
+            // Portrait: just below the game; landscape: top of the right panel.
+            let y = if sh > sw { l.game.y + l.game.h + 8.0 } else { 8.0 };
+            l.menu_button = Rect::new(sw - size - 8.0, y, size, size);
+        }
+        l
+    }
+
+    fn compute_inner(sw: f32, sh: f32, touch: bool) -> Layout {
         let aspect = VIEW_W / VIEW_H;
         if !touch {
             let scale = (sw / VIEW_W).min(sh / VIEW_H);
             let (w, h) = (VIEW_W * scale, VIEW_H * scale);
             return Layout {
+                menu_button: Rect::default(),
                 game: Rect::new((sw - w) / 2.0, (sh - h) / 2.0, w, h),
                 show_controls: false,
                 pad_centre: Vec2::ZERO,
@@ -49,6 +63,7 @@ impl Layout {
             let area_h = sh - h;
             let pad_radius = (area_h * 0.36).min(sw * 0.26);
             Layout {
+                menu_button: Rect::default(),
                 game,
                 show_controls: true,
                 pad_centre: vec2(sw * 0.3, area_top + area_h * 0.5),
@@ -69,6 +84,7 @@ impl Layout {
             let side_w = (sw - w) / 2.0;
             let pad_radius = (side_w * 0.42).min(sh * 0.22);
             Layout {
+                menu_button: Rect::default(),
                 game,
                 show_controls: true,
                 pad_centre: vec2(side_w * 0.5, sh * 0.62),
@@ -84,26 +100,52 @@ pub struct Controls {
     touch_seen: bool,
     dir: Option<u8>,
     fire: bool,
+    consumed: bool,
+    menu: bool,
 }
 
 impl Controls {
     pub fn new() -> Controls {
-        Controls { touch_seen: false, dir: None, fire: false }
+        Controls { touch_seen: false, dir: None, fire: false, consumed: false, menu: false }
     }
 
     pub fn touch_seen(&self) -> bool {
         self.touch_seen
     }
 
-    pub fn update(&mut self, layout: &Layout) {
+    /// True when this frame's touches were used by the on-screen controls.
+    pub fn consumed_touch(&self) -> bool {
+        self.consumed
+    }
+
+    /// The pause/menu button was pressed this frame.
+    pub fn menu_pressed(&self) -> bool {
+        self.menu
+    }
+
+    pub fn update(&mut self, layout: &Layout, in_play: bool) {
         let touches = touches();
         if !touches.is_empty() {
             self.touch_seen = true;
         }
         self.dir = None;
         self.fire = false;
+        self.consumed = false;
+        self.menu = false;
+        if in_play && layout.show_controls {
+            let b = layout.menu_button;
+            let mouse_hit = is_mouse_button_pressed(MouseButton::Left) && touches.is_empty() && b.contains(mouse_position().into());
+            let touch_hit = touches.iter().any(|t| t.phase == TouchPhase::Started && b.contains(t.position));
+            if mouse_hit || touch_hit {
+                self.menu = true;
+                self.consumed = true;
+            }
+        }
         if !layout.show_controls {
             return;
+        }
+        if !touches.is_empty() {
+            self.consumed = true;
         }
         for t in touches {
             if matches!(t.phase, TouchPhase::Ended | TouchPhase::Cancelled) {
@@ -130,8 +172,17 @@ impl Controls {
         Input { dir: self.dir, fire: self.fire }
     }
 
-    pub fn draw(&self, layout: &Layout) {
-        if !layout.show_controls {
+    pub fn draw(&self, layout: &Layout, in_play: bool) {
+        if in_play && layout.show_controls {
+            let b = layout.menu_button;
+            draw_rectangle(b.x, b.y, b.w, b.h, Color::new(0.0, 0.0, 0.0, 0.35));
+            draw_rectangle_lines(b.x, b.y, b.w, b.h, 2.0, Color::new(1.0, 1.0, 1.0, 0.45));
+            let (bw, bh) = (b.w * 0.14, b.h * 0.5);
+            let col = Color::new(1.0, 1.0, 1.0, 0.7);
+            draw_rectangle(b.x + b.w * 0.3, b.y + b.h * 0.25, bw, bh, col);
+            draw_rectangle(b.x + b.w * 0.56, b.y + b.h * 0.25, bw, bh, col);
+        }
+        if !layout.show_controls || !in_play {
             return;
         }
         let c = layout.pad_centre;
