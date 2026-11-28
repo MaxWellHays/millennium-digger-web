@@ -23,6 +23,8 @@ graphics, sounds, music and levels.
 - [ ] Touch controls
 - [ ] Russian language switch
 
+See [docs/ROADMAP.md](docs/ROADMAP.md) for the full plan.
+
 ## Building
 
 Requires Rust with the `wasm32-unknown-unknown` target.
