@@ -11,7 +11,7 @@ unless stated otherwise.
 | [Game loop, timing, game object](game-loop.md) | timing, tick/draw order, level start done |
 | [Digger: field, movement, digging](digger.md) | movement, turning, digging, gun timing, respawn done; death triggers TBD |
 | [Monsters](monsters.md) | kinds, spawning, AI, transformations, collisions done |
-| Gold sacks | – |
+| [Gold sacks](gold.md) | states, pushing, falling, piles, collisions, sound map done |
 | Diamonds, scoring | – |
 | Grenade gun and bullets | – |
 | Bonuses | – |
