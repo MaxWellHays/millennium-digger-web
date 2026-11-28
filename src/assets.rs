@@ -86,6 +86,8 @@ pub struct Assets {
     pub numbers: Sheet,
     pub guntime: Sheet,
     pub bonustime: Sheet,
+    /// Bonus icons in `sim::bonuses::ALL` order.
+    pub bonus: Vec<Sheet>,
     pub sounds: HashMap<SoundKey, MqSound>,
 }
 
@@ -129,7 +131,7 @@ pub const ALL_SOUNDS: [Sound; 16] = [
 pub async fn load(mut progress: impl FnMut(usize, usize)) -> Result<Assets, String> {
     let key = [0u8, 0, 0];
     let sheet = |b: Bitmap, w: u32, h: u32| Sheet::new(&b.with_color_key(key), w, h);
-    let total = 32 + 3 + 22 + ALL_SOUNDS.len();
+    let total = 32 + 3 + 28 + ALL_SOUNDS.len();
     let mut done = 0;
     let mut tick = |p: &mut dyn FnMut(usize, usize)| {
         done += 1;
@@ -179,9 +181,10 @@ pub async fn load(mut progress: impl FnMut(usize, usize)) -> Result<Assets, Stri
     let numbers = sheet(img!("numbers"), 20, 30);
     let guntime = sheet(img!("guntime"), 50, 27);
     let bonustime = sheet(img!("bonustime"), 50, 27);
-    let _ = img!("life");
-    let _ = img!("cherry");
-    let _ = img!("bomb");
+    let mut bonus = Vec::new();
+    for name in ["cherry", "life", "killall", "killnear", "invis", "keyinvert", "madness", "lowspeed", "teleport"] {
+        bonus.push(sheet(img!(name), 40, 40));
+    }
 
     let mut sounds = HashMap::new();
     for s in ALL_SOUNDS {
@@ -212,10 +215,8 @@ pub async fn load(mut progress: impl FnMut(usize, usize)) -> Result<Assets, Stri
         numbers,
         guntime,
         bonustime,
+        bonus,
         sounds,
     })
 }
 
-pub fn load_texture_bitmap(b: &Bitmap) -> Texture2D {
-    texture(b)
-}

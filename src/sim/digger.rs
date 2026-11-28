@@ -167,6 +167,7 @@ impl Digger {
 pub fn tick(world: &mut World, input: Input) {
     let fw = (world.field.w * CELL) as f64;
     let fh = (world.field.h * CELL) as f64;
+    let inverted = world.bonuses.key_invert > 0;
     let d = &mut world.digger;
 
     // Animation.
@@ -235,8 +236,11 @@ pub fn tick(world: &mut World, input: Input) {
         world.field.dig_ahead(cx, cy, d.dir);
     }
 
-    // Input → direction.
+    // Input → direction (inverted while the Key invert bonus is active).
     let mut req = input.dir;
+    if inverted {
+        req = req.map(field::opposite);
+    }
     if req.is_none() && world.nonstop {
         req = Some(d.dir);
     }

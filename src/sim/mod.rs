@@ -2,6 +2,7 @@
 //! platform code here: the frontend feeds input, calls `tick()` at the fixed
 //! rate and reads the state and events back.
 
+pub mod bonuses;
 pub mod bullets;
 pub mod digger;
 pub mod field;
@@ -178,11 +179,13 @@ pub struct World {
     pub sacks: Vec<Sack>,
     pub bullets: Vec<Bullet>,
     pub diamonds: Vec<Diamond>,
+    pub bonuses: bonuses::Bonuses,
     pub score: i32,
     pub lives: i32,
     pub classic: bool,
     pub classic_kills_left: i32,
     pub nonstop: bool,
+    pub extra_life_mark: i32,
     pub tick_count: u64,
     pub events: Vec<Event>,
     /// Centres where a digging mover was this tick (renderer carves tunnels).
@@ -222,11 +225,13 @@ impl World {
             sacks,
             bullets: Vec::new(),
             diamonds,
+            bonuses: bonuses::Bonuses::default(),
             score,
             lives,
             classic,
             classic_kills_left: level_index + 10,
             nonstop: false,
+            extra_life_mark: score / 20000,
             tick_count: 0,
             events: Vec::new(),
             carves: Vec::new(),
@@ -247,8 +252,9 @@ impl World {
         }
         self.tick_count += 1;
         self.carves.clear();
-        if self.classic {
-            // Extra life every 20000 points (max 7) is handled via score watch.
+        if self.classic && self.score / 20000 > self.extra_life_mark {
+            self.extra_life_mark = self.score / 20000;
+            self.lives = (self.lives + 1).min(7);
         }
         if self.lives < 1 {
             self.outcome = Outcome::GameOver;
@@ -258,8 +264,9 @@ impl World {
         sacks::tick(self);
         digger::tick(self, input);
         bullets::tick(self);
+        bonuses::tick(self);
         self.diamonds_tick();
-        if self.diamonds.is_empty() || (self.classic && self.classic_kills_left < 1) {
+        if self.diamonds.is_empty() || (self.classic && self.classic_kills_left < 1) || self.outcome == Outcome::LevelComplete {
             self.events.push(Event::StopLoop(Sound::FirePlay));
             self.events.push(Event::StopLoop(Sound::DigStep));
             self.events.push(Event::StopLoop(Sound::GoldBump));
@@ -348,6 +355,23 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn cherry_makes_monsters_weak() {
+        let lv = &levels("def_baby.dlv")[0];
+        let mut w = World::new(lv, 0, false, 0, 5, 3);
+        let (cx, cy) = w.digger.cell;
+        for _ in 0..1200 {
+            w.tick(Input::default());
+        }
+        assert!(!w.monsters.list.is_empty(), "monsters should have spawned");
+        w.bonuses.list.push(bonuses::Bonus::test(bonuses::BonusKind::Cherry, cx, cy));
+        let before = w.score;
+        w.tick(Input::default());
+        assert_eq!(w.score - before, 1000);
+        w.tick(Input::default());
+        assert!(w.monsters.list.iter().all(|m| m.kind == monsters::Kind::Weak || m.dying > 0));
     }
 
     #[test]

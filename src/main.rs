@@ -117,6 +117,12 @@ fn draw_world(assets: &Assets, s: &mut Session) {
         let (x, y) = at((d.cx * CELL) as f64, (d.cy * CELL) as f64);
         assets.crystal.draw_strip((d.anim / 15) % assets.crystal.frames(), x, y);
     }
+    for b in &w.bonuses.list {
+        let (x, y) = at((b.cx * CELL) as f64, (b.cy * CELL) as f64);
+        let i = sim::bonuses::ALL.iter().position(|k| *k == b.kind).unwrap_or(0);
+        let sheet = &assets.bonus[i];
+        sheet.draw_strip(b.frame % sheet.frames().max(1), x, y);
+    }
     for &(cx, cy) in &w.monsters.portals {
         let (x, y) = at((cx * CELL) as f64, (cy * CELL) as f64);
         assets.portal.draw_strip(w.monsters.portal_frame, x, y);
@@ -174,7 +180,8 @@ fn draw_hud(assets: &Assets, s: &Session) {
     let reload = w.params.gun_reload.max(1) as f32;
     let progress = (1.0 - w.digger.reload.max(0) as f32 / reload).clamp(0.0, 1.0);
     assets.guntime.draw(0, (progress * 6.0).round() as i32, 311.0, 6.0);
-    assets.bonustime.draw(0, 6, 477.0, 6.0);
+    let g = sim::bonuses::gauge(w);
+    assets.bonustime.draw(0, 6 - (g * 6.0).round() as i32, 477.0, 6.0);
     draw_number(assets, s.index as i32 + 1, 610.0, 4.0);
     draw_number(assets, w.lives, 742.0, 4.0);
 }
