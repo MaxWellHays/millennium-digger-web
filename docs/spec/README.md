@@ -1,0 +1,21 @@
+# Game specification
+
+Behaviour of the original game, recovered from the decompiled v1.6 executable
+(see `tools/re/`) and checked against the original running under Wine. This is
+the reference the port is built against. Durations are in simulation ticks
+unless stated otherwise.
+
+| Chapter | Status |
+|---|---|
+| [Levels and game modes](levels.md) | format, parameters, modes done; cell meanings partly |
+| [Game loop, timing, game object](game-loop.md) | timing, tick/draw order, level start done |
+| Digger: movement, digging, death | next |
+| Monsters | – |
+| Gold sacks | – |
+| Diamonds, scoring | – |
+| Grenade gun and bullets | – |
+| Bonuses | – |
+| Sprite sheets and animation | – |
+| HUD | – |
+| Menus, passwords, high scores, settings | – |
+| Sound and music triggers | – |

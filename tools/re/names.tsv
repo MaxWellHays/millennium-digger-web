@@ -1,0 +1,80 @@
+# Annotations for the decompiled v1.6 Digger.exe (Ghidra names).
+# address	name	[comment]
+# Functions use the fn_ prefix, globals g_.
+0x0041089c	fn_level_parse_param_line	Parses "Key=Value" from a .dlv level header into the level struct (offsets in docs/spec/levels.md)
+0x004106f4	fn_str_to_int
+0x00410770	fn_texture_index_by_name	Fon=: index of texture file name in the loaded texture list
+0x00410650	fn_line_has_equals
+0x00411db8	fn_level_read	Reads one level (header + grid) from the .dlv string list
+0x004121b8	fn_levelset_load	Loads a .dlv file into the level list
+0x0040cee4	fn_start_game_for_mode	Loads the level set for g_game_mode and creates the game object
+0x00414120	fn_game_ctor	Game object for Baby/Cool/default modes
+0x004155a8	fn_classic_game_ctor	Game object for Classic mode
+0x00408348	fn_password_decode	Password -> (level, ..., mode)
+0x00412964	fn_set_start_level
+0x00468264	g_game_mode	0=Cool 1=Baby 2=Classic 3=default.dlv(v1.02 set)
+0x0041322c	fn_game_init	Creates all game objects and sprite sheets
+0x00414170	fn_game_dtor
+0x0040f528	fn_spritesheet_ctor	(name, ?, frame_w, frame_h); vtable 0x46d7b0 variant used for DDEAD_1/Expl/ExplM/Crystal1
+0x0040f29c	fn_image_ctor	(1, name) single image (bonus icons, dollar, monstr_exit)
+0x0040f420	fn_field_tiles_ctor	fon_0000 masks
+0x00419ef0	fn_field_ctor	Playfield/earth (size 0x40)
+0x00415d70	fn_digger_ctor	Digger (size 0xf0)
+0x0041f580	fn_bullets_ctor	Bullet manager (sprite Bullet, 50)
+0x004192f8	fn_monsters_ctor	Monster manager (size 0xdc)
+0x0041a980	fn_diamonds_ctor	Diamond manager (Crystal1)
+0x0041cbbc	fn_gold_ctor	Gold sacks manager (size 0xfe8, image dollar)
+0x00474248	g_digger
+0x0047424c	g_monsters
+0x00474250	g_spr_monst1
+0x00474254	g_spr_monst2
+0x00474258	g_spr_monst3
+0x0046a5ec	g_spr_monst4
+0x0046a5e8	g_img_monstr_exit
+0x0047425c	g_field_tiles
+0x00474260	g_spr_digger
+0x00474264	g_spr_digger_dead
+0x00474268	g_spr_bullet
+0x0047426c	g_spr_expl
+0x00474270	g_spr_bulletm
+0x00474274	g_spr_explm
+0x0046a5e4	g_bullets
+0x00474278	g_spr_crystal
+0x0047427c	g_img_dollar
+0x00474280	g_field
+0x00474284	g_diamonds
+0x0046a5f0	g_gold
+0x00474288	g_obj_474288
+0x0047428c	g_img_cherry
+0x00474290	g_img_life
+0x00474294	g_img_invis
+0x00474298	g_img_lowspeed
+0x0047429c	g_img_killall
+0x004742a0	g_img_killnear
+0x004742a4	g_img_keyinvert
+0x004742a8	g_img_bomb
+0x004742ac	g_img_teleport
+0x004742b0	g_img_madness
+0x004742b4	g_bonuses	FUN_0041ff80(100)
+0x004742bc	g_img_title
+0x004742c0	g_hud_title
+0x004742c4	g_hud_4742c4
+0x004742c8	g_hud_guntime
+0x004742cc	g_hud_bonustime
+0x004742d0	g_obj_4742d0	FUN_0041917c(100)
+0x0046d764	g_vtbl_game
+0x004129e4	fn_game_tick
+0x00412b34	fn_game_draw
+0x00412c00	fn_game_reset_level
+0x00412c6c	fn_game_next_level
+0x004252d4	fn_frame	Per-frame: compute tick count from elapsed time, run ticks, draw
+0x0040d1c0	fn_app_tick
+0x0040d314	fn_app_draw
+0x0046db04	g_game_speed	digger.ini GameSpeed (10..255, default 100)
+0x00468274	g_app_state
+0x00468275	g_dialog_open
+0x004742b8	g_game
+0x004741e4	g_level_params	Copy of current level params (level struct +0x14..)
+0x0042aa48	fn_timer_ctor
+0x0042aa34	fn_timer_elapsed_ms
+0x0042aa20	fn_timer_reset

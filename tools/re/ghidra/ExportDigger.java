@@ -1,5 +1,6 @@
 // Label resolved imports, re-run analysis, then decompile every function to a C file.
-// Args: <iat.tsv> <out.c>
+// Args: <iat.tsv> <out.c> [names.tsv]
+// names.tsv: address<TAB>name[<TAB>comment] - our annotations (functions or globals).
 import ghidra.app.script.GhidraScript;
 import ghidra.app.decompiler.*;
 import ghidra.program.model.address.*;
@@ -32,6 +33,30 @@ public class ExportDigger extends GhidraScript {
             }
         }
         println("labelled imports: " + labelled);
+
+        if (args.length > 2) {
+            int named = 0;
+            FunctionManager fm = currentProgram.getFunctionManager();
+            for (String line : Files.readAllLines(Paths.get(args[2]))) {
+                if (line.isBlank() || line.startsWith("#")) continue;
+                String[] p = line.split("\t");
+                Address a = toAddr(Long.decode(p[0]));
+                try {
+                    if (p[1].startsWith("fn_")) {
+                        Function f = fm.getFunctionAt(a);
+                        if (f == null) f = createFunction(a, p[1]);
+                        if (f != null) f.setName(p[1], SourceType.USER_DEFINED);
+                    } else {
+                        st.createLabel(a, p[1], SourceType.USER_DEFINED).setPrimary();
+                    }
+                    if (p.length > 2) setPlateComment(a, p[2]);
+                    named++;
+                } catch (Exception e) {
+                    println("name failed at " + a + ": " + e.getMessage());
+                }
+            }
+            println("applied names: " + named);
+        }
 
         // Re-analyse so calls through the labelled pointers get resolved.
         analyzeAll(currentProgram);
