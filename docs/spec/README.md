@@ -14,7 +14,7 @@ unless stated otherwise.
 | [Gold sacks](gold.md) | states, pushing, falling, piles, collisions, sound map done |
 | [Diamonds and scoring](diamonds-scoring.md) | pickup, level complete, score table done |
 | [Grenade gun and bullets](bullets.md) | firing, flight, explosions, monster shots done |
-| Bonuses | – |
+| [Bonuses](bonuses.md) | spawning, lifetimes, pickup, all effects done |
 | [Sprite sheets](sprites.md) | layouts done; variant rules TBD |
 | HUD | – |
 | Menus, passwords, high scores, settings | – |
