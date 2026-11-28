@@ -14,7 +14,8 @@ use crate::sim::{Input, Outcome, World};
 use crate::ui::{self, hit, Pointer, Ui, MENU_H, MENU_W};
 
 pub const MENU_X: f32 = 170.0;
-pub const MENU_Y0: f32 = 120.0;
+/// Measured on the original (button centres at 153 + 50·i in the 640×480 frame).
+pub const MENU_Y0: f32 = 133.0;
 pub const MENU_STEP: f32 = 50.0;
 const SLIDER_X: f32 = 475.0;
 const CHECK_X: f32 = 490.0;
