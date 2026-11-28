@@ -30,6 +30,6 @@ Source: decompiled v1.6 `Digger.exe` (`fn_diamonds_ctor`, `FUN_0041adb0`,
 
 ## Lives
 
-- Start: 3 in normal modes (TBD exact), Classic 3.
+- Start: **5** lives (all modes); max 7 via Classic extra lives.
 - Extra life: Classic every 20000 points (max 7); the `Life` bonus in other modes.
 - Death: lives − 1 after the death animation (`digger.md`); 0 lives → game over.

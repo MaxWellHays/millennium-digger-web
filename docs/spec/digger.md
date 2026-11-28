@@ -75,8 +75,8 @@ Spawn: the cell with value `0x82000000` (`*`), at pixel `(cell*40 + 4, cell*40 +
    ≤ field size − 32 − 7 when moving right/down).
 6. **Gun:** `reload -= 1`; when it is below 0 and a fire key is held, fire a
    shot from Digger's position in his direction (`g_bullets`) and set
-   `reload = level param +0x24` (Classic: `min(800 + 10n, 3000)` ticks; default
-   for other modes TBD). The armed/unarmed animation variant follows.
+   `reload = level param +0x24` (Classic: `min(800 + 10n, 3000)` ticks; other
+   modes: default **800** ticks, the level files never set it). The armed/unarmed animation variant follows.
 7. **Cell tracking:**
    - Still in the same cell: when moving right and more than 4 px into the
      cell, open its right wall and dig ahead into the right neighbour; when

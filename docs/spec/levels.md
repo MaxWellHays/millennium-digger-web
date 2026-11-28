@@ -57,7 +57,22 @@ Plain text, CRLF. The file is read as a list of lines:
 | +0x70 / +0x74 | `TeleportStart` / `TeleportPer` |
 
 Values are integers. Note `CherryPer` is stored *before* `CherryStart`
-(the only Start/Per pair in that order). Defaults for missing keys: TBD.
+(the only Start/Per pair in that order).
+
+### Defaults (`FUN_004127b4`) — used when a key is missing
+
+| Field | Default | Field | Default |
+|---|---|---|---|
+| DiggerZadergka | 50 | LifeStart / LifePer | 12400 / 1400 |
+| CherryPer / CherryStart | 3000 / 10000 | KillAllStart / Per | never / 1000 |
+| +0x20 (not in files) | 100 | KillStart / Per | never / 800 |
+| +0x24 gun reload (not in files) | 800 | InvisibleStart / Per | never / 1000 |
+| MonstrMax | 5 | KeyStart / Per | 17899 / 1000 |
+| MonstrRed | 11 | MadnessStart / Per | never / 1000 |
+| MonstrGun | 21 | SlowStart / Per | 7890 / 1234 |
+| Fon | 0 (first texture) | TeleportStart / Per | 80000 / 1000 |
+
+"never" = `0x7fffffff`.
 
 Meaning of each parameter (timing units, effect): see `bonuses.md` / `monsters.md` (TBD).
 
