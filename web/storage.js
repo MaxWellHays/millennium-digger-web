@@ -13,6 +13,10 @@ miniquad_add_plugin({
                 return v === null ? -1 : encoder.encode(v).length;
             } catch (e) { return -1; }
         };
+        importObject.env.md_browser_lang_ru = function () {
+            const langs = navigator.languages || [navigator.language || ""];
+            return langs.length && /^(ru|be|uk|kk)\b/i.test(langs[0]) ? 1 : 0;
+        };
         importObject.env.md_storage_get = function (kp, kl, dst) {
             try {
                 const v = localStorage.getItem("md:" + str(kp, kl));

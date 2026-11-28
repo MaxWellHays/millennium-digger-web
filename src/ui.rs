@@ -57,9 +57,17 @@ impl Ui {
         for (name, ext) in FILES {
             let mut bytes = None;
             if let Some(dir) = lang_dir {
-                // Language override (same name; the RU files are BMP).
+                // Language override (same name; the RU files are BMP). Some
+                // v1.6 images map to their v1.02 Russian equivalents.
+                let file = match *name {
+                    "m_adv_baby" => "m_normal_style",
+                    "m_adv_cool" => "m_advanced_style",
+                    "hsc_cool" => "hsc_advanced",
+                    "m_fon_highscores" => "m_fon",
+                    n => n,
+                };
                 for e in ["bmp", "jpg"] {
-                    if let Ok(b) = load_file(&format!("{dir}/interface/{name}.{e}")).await {
+                    if let Ok(b) = load_file(&format!("{dir}/interface/{file}.{e}")).await {
                         bytes = Some((b, e));
                         break;
                     }

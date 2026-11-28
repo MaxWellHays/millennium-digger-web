@@ -31,6 +31,16 @@ impl Default for Settings {
 }
 
 impl Settings {
+    /// "ru" or "en": the saved choice, else the browser's language.
+    pub fn effective_language(&self) -> &'static str {
+        match self.language.as_str() {
+            "ru" => "ru",
+            "en" => "en",
+            _ if storage::browser_prefers_russian() => "ru",
+            _ => "en",
+        }
+    }
+
     pub fn load() -> Settings {
         let mut s = Settings::default();
         if let Some(text) = storage::get("settings") {

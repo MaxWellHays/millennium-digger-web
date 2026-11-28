@@ -126,7 +126,9 @@ async fn main() {
         },
     };
     let mut ui_done = 0;
-    let ui = match Ui::load(None, || {
+    let start_lang = settings::Settings::load().effective_language();
+    let lang_dir = |l: &str| if l == "ru" { Some("assets/lang/ru") } else { None };
+    let mut ui = match Ui::load(lang_dir(start_lang), || {
         ui_done += 1;
         draw_loading(base_total + ui_done, base_total + ui_total);
     })
@@ -188,6 +190,13 @@ async fn main() {
         }
         if !app.in_play() {
             stop_loops(&assets);
+        }
+        if app.reload_ui {
+            app.reload_ui = false;
+            let lang = app.settings.effective_language();
+            if let Ok(u) = Ui::load(lang_dir(lang), || {}).await {
+                ui = u;
+            }
         }
 
         // Fixed-rate simulation.

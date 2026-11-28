@@ -18,6 +18,8 @@ pub const MENU_Y0: f32 = 120.0;
 pub const MENU_STEP: f32 = 50.0;
 const SLIDER_X: f32 = 475.0;
 const CHECK_X: f32 = 490.0;
+const LANG_X: f32 = 520.0;
+const LANG_Y: f32 = 436.0;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum MenuId {
@@ -158,6 +160,8 @@ pub struct App {
     last_scores_mode: usize,
     pub quit_to_title: bool,
     last_pointer: Option<Vec2>,
+    /// Set when the interface language changed and images must reload.
+    pub reload_ui: bool,
 }
 
 /// What the frame should show and which virtual size it uses.
@@ -282,6 +286,7 @@ impl App {
             last_scores_mode: 1,
             quit_to_title: false,
             last_pointer: None,
+            reload_ui: false,
         }
     }
 
@@ -392,6 +397,17 @@ impl App {
             Screen::Menu(menu, mut sel) => {
                 let list = items(menu);
                 let mut next: Option<Screen> = None;
+                // Language toggle (main menu, bottom-right; or the L key).
+                let lang_hit = menu == MenuId::Main
+                    && pointer.pressed
+                    && pointer.pos.is_some_and(|p| hit(p, LANG_X, LANG_Y, 110.0, 34.0));
+                if lang_hit || is_key_pressed(KeyCode::L) {
+                    let now = self.settings.effective_language();
+                    self.settings.language = if now == "ru" { "en".into() } else { "ru".into() };
+                    self.settings.save();
+                    self.reload_ui = true;
+                    click(ui, &self.settings);
+                }
                 if is_key_pressed(KeyCode::Down) {
                     sel = (sel + 1) % list.len();
                     select(ui, &self.settings);
@@ -683,6 +699,15 @@ impl App {
             Screen::Splash(_) => ui.draw("logo", 0.0, 0.0),
             Screen::Menu(menu, sel) => {
                 ui.draw("m_fon", 0.0, 0.0);
+                if *menu == MenuId::Main {
+                    let ru = self.settings.effective_language() == "ru";
+                    draw_rectangle(LANG_X, LANG_Y, 110.0, 34.0, Color::new(0.0, 0.0, 0.0, 0.5));
+                    draw_rectangle_lines(LANG_X, LANG_Y, 110.0, 34.0, 2.0, Color::new(0.6, 0.6, 0.9, 0.8));
+                    let (on, off) = (Color::new(1.0, 0.85, 0.4, 1.0), Color::new(0.6, 0.6, 0.7, 1.0));
+                    draw_text("EN", LANG_X + 14.0, LANG_Y + 25.0, 26.0, if ru { off } else { on });
+                    draw_text("/", LANG_X + 49.0, LANG_Y + 25.0, 26.0, off);
+                    draw_text("RU", LANG_X + 66.0, LANG_Y + 25.0, 26.0, if ru { on } else { off });
+                }
                 for (i, item) in items(*menu).iter().enumerate() {
                     let y = MENU_Y0 + i as f32 * MENU_STEP;
                     let name = match item {
@@ -695,7 +720,7 @@ impl App {
                             let v = self.slider_value(*id);
                             ui.draw("m_scrl_sdv", SLIDER_X + 10.0 + v * 120.0, y + 10.0);
                         }
-                        Item::Check(_, act) if self.checked(*act) => ui.draw_button("m_check", CHECK_X, y, false),
+                        Item::Check(_, act) if self.checked(*act) => ui.draw("m_check", CHECK_X, y - 20.0),
                         _ => {}
                     }
                 }

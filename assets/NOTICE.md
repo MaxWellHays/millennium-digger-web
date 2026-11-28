@@ -8,6 +8,10 @@ files.
 - `lang/ru/` – Russian interface images from the Russian CD release v1.02 (2000).
 - `extra/ru-v1.02/` – files that exist only in the Russian release v1.02.
 
+Four Russian images in `lang/ru/interface/` (`m_style_normal`, `m_style_nonstop`,
+`m_joy`, `hsc_baby`) are not in the RU release: they were assembled from
+letters of the original RU buttons/headers by `tools/make_ru_art.py`.
+
 Exception: `soundfont/TimGM6mb.sf2` is not an Alawar file; it is a GPL-2
 General MIDI SoundFont used to play the music (see `soundfont/README.md`).
 
