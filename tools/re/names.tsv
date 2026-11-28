@@ -114,3 +114,32 @@
 0x0042a57c	fn_input_down
 0x0042a590	fn_input_fire2
 0x0042a5a4	fn_input_fire1
+0x00417088	fn_monA_vfunc34
+0x00418f1c	fn_monR_vfunc38
+0x00418c94	fn_monR_vfunc24
+0x004199fc	fn_monsters_tick
+0x00419268	fn_monsters_spawn_one	Base monster at random M portal
+0x00419688	fn_monsters_place_from_field	Portals (M) and pre-placed monsters B/R/P/V
+0x00416d9c	fn_monA_ctor	Basic monster (Monst_1), vtable 0x46d648
+0x004187b8	fn_monR_ctor	R monster (Monst_2), vtable 0x46d57c
+0x00418218	fn_monV_ctor	V monster (Monst_1/Monst_3 transforming), vtable 0x46d5e8
+0x00417d3c	fn_monA_tick
+0x004189c8	fn_monR_tick
+0x00418578	fn_monV_tick
+0x004186a4	fn_monP_tick
+0x0041d40c	fn_collide_ctor	g_obj_474288 collision manager, vtable 0x46d3e0
+0x0041d45c	fn_collide_digger_gold
+0x0041d888	fn_collide_digger_monsters	weak monster eaten (+500) else Digger dies
+0x0041daec	fn_collide_monster_gold
+0x0041e394	fn_collide_digger_eats_nearby_monster
+0x0041e4d4	fn_collide_diamonds	Digger/monsters/gold pick up diamonds
+0x0041f220	fn_bullet_tick	moves bullet; monster bullet kills Digger
+0x00416b80	fn_digger_kill
+0x00417e80	fn_monster_kill	death countdown 150
+0x00417e58	fn_monster_set_replacement
+0x00417c60	fn_monster_anim_and_slow
+0x00417cd4	fn_monster_madness
+0x00418cbc	fn_monR_choose_dir
+0x00417088	fn_monA_choose_dir
+0x0046c1c4	g_classic_kills_left
+0x0046db34	g_cheat_invulnerable

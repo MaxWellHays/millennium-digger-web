@@ -18,7 +18,8 @@ The playfield (`g_field`) stores one 32-bit value per 40×40 cell
 | `G` | `0x830000f7` | gold sack, top side open |
 | `*` | `0x820000f0` | Digger start (tunnel, all sides open) |
 | `S` | `0x821000f0` | second start position (unused by the shipped levels) |
-| `M` `B` `R` `P` `V` | `0x810000f0` … `0x814000f0` | five kinds of **monster portal**; the cell is fully opened and registered as a spawn point (`fn_field_dig_full`) |
+| `M` | `0x810000f0` | monster **portal** (spawn point); cell fully opened (`fn_field_dig_full`) |
+| `B` `R` `P` `V` | `0x811000f0` `0x812000f0` `0x813000f0` `0x814000f0` | monster placed at start (common, digger, gunner, weak — see `monsters.md`); cell fully opened |
 
 Low byte:
 
@@ -124,6 +125,6 @@ Spawn: the cell with value `0x82000000` (`*`), at pixel `(cell*40 + 4, cell*40 +
 ## Open questions
 
 - Exact mask selection when drawing a cell (verify visually against the original).
-- Death triggers (monsters, falling gold) — see `monsters.md`, `gold.md`.
+- Death triggers: monster contact and monster bullets (`monsters.md`), falling gold (`gold.md`).
 - Speed changes (bonuses), default gun reload outside Classic.
 - Sprite sheet layout of `digger.bmp` (12 × 6 frames) and the 3 animation variants.

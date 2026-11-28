@@ -72,6 +72,7 @@ Meaning of each parameter (timing units, effect): see `bonuses.md` / `monsters.m
 | `G` | gold sack with its top side open | code |
 | `*` | Digger start (tunnel) | code |
 | `S` | second start position (unused) | code |
-| `M`, `B`, `R`, `P`, `V` | five kinds of monster portal (spawn points) | code; differences TBD in `monsters.md` |
+| `M` | monster portal (spawn point) | code |
+| `B`, `R`, `V`, `P` | monster placed at level start: common, digger, weak, gunner | code, see `monsters.md` |
 
 Exact cell values: see `digger.md`.

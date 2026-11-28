@@ -10,7 +10,7 @@ unless stated otherwise.
 | [Levels and game modes](levels.md) | format, parameters, modes done; cell meanings partly |
 | [Game loop, timing, game object](game-loop.md) | timing, tick/draw order, level start done |
 | [Digger: field, movement, digging](digger.md) | movement, turning, digging, gun timing, respawn done; death triggers TBD |
-| Monsters | – |
+| [Monsters](monsters.md) | kinds, spawning, AI, transformations, collisions done |
 | Gold sacks | – |
 | Diamonds, scoring | – |
 | Grenade gun and bullets | – |
