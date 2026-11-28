@@ -5,6 +5,7 @@ mod bmp;
 mod controls;
 mod earth;
 mod level;
+mod password;
 mod sim;
 
 use macroquad::audio::{play_sound, stop_sound, PlaySoundParams};

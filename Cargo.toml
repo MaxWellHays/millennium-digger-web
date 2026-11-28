@@ -7,6 +7,8 @@ license = "MIT"
 
 [dependencies]
 macroquad = { version = "0.4.16", features = ["audio"] }
+# Same version macroquad uses; adds JPEG for the original interface screens.
+image = { version = "0.24.9", default-features = false, features = ["jpeg"] }
 
 # Keep debug builds light (machine build-safety rules: avoid huge debug binaries).
 [profile.dev]
