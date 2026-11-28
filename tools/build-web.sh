@@ -19,7 +19,7 @@ cargo build -j "${CARGO_BUILD_JOBS:-6}" --target wasm32-unknown-unknown "${args[
 
 rm -rf dist
 mkdir -p dist
-cp web/index.html web/mq_js_bundle.js web/storage.js dist/
+cp web/index.html web/mq_js_bundle.js web/storage.js web/music.js dist/
 cp "target/wasm32-unknown-unknown/$profile/millennium-digger.wasm" dist/
 cp -r assets dist/assets
 touch dist/.nojekyll

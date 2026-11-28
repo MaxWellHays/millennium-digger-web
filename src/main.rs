@@ -6,6 +6,7 @@ mod bmp;
 mod controls;
 mod earth;
 mod level;
+mod music;
 mod password;
 mod render;
 mod settings;
@@ -139,6 +140,18 @@ async fn main() {
         },
     };
 
+    // Music: SoundFont + the original MIDI files.
+    draw_loading(base_total + ui_total, base_total + ui_total);
+    next_frame().await;
+    let soundfont = load_file("assets/soundfont/TimGM6mb.sf2").await.ok();
+    let mut midis = Vec::new();
+    for name in ["menu", "g_1", "g_2", "g_3", "g_4", "g_5", "c_classic", "c_remix7"] {
+        if let Ok(b) = assets::load_bytes(&format!("music/{name}.mid")).await {
+            midis.push((name.to_string(), b));
+        }
+    }
+    let mut music = music::Music::new(soundfont, midis);
+
     let mut app = App::new();
     let mut controls = Controls::new();
     let game_target = render_target(VIEW_W as u32, VIEW_H as u32);
@@ -192,6 +205,18 @@ async fn main() {
         let volume = app.settings.sound_volume as f32 / 255.0;
         if let Some(s) = app.game_session() {
             handle_events(&assets, &mut s.world.events, volume);
+        }
+
+        // Music follows the screen: menu theme in menus, the level's track in game.
+        music.set_volume(app.settings.music_volume as f32 / 255.0);
+        let track = match app.frame() {
+            Frame::Menu => Some("menu".to_string()),
+            Frame::Game => app.game_session().map(|s| s.music.clone()),
+        };
+        if let Some(t) = track {
+            if music.has(&t) {
+                music.play(&t);
+            }
         }
 
         match app.frame() {

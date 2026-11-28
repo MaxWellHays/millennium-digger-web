@@ -126,6 +126,8 @@ pub struct Session {
     pub world: World,
     pub earth: EarthLayer,
     pub cam: Vec2,
+    /// Music track for this level.
+    pub music: String,
 }
 
 #[derive(Clone, PartialEq)]
@@ -185,7 +187,13 @@ pub async fn start_session(assets: &Assets, mode: u8, index: usize, score: i32, 
     };
     let earth = EarthLayer::new(&world.field, texture, &assets.masks);
     let cam = render::camera_for(&world);
-    Session { levels, mode, index, world, earth, cam }
+    // Classic cycles through the c_* tracks; other modes pick a random g_* track.
+    let music = if classic {
+        ["c_classic", "c_remix7"][index % 2].to_string()
+    } else {
+        format!("g_{}", 1 + (seed >> 7) % 5)
+    };
+    Session { levels, mode, index, world, earth, cam, music }
 }
 
 fn click(ui: &Ui, settings: &Settings) {

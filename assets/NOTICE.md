@@ -8,6 +8,9 @@ files.
 - `lang/ru/` – Russian interface images from the Russian CD release v1.02 (2000).
 - `extra/ru-v1.02/` – files that exist only in the Russian release v1.02.
 
+Exception: `soundfont/TimGM6mb.sf2` is not an Alawar file; it is a GPL-2
+General MIDI SoundFont used to play the music (see `soundfont/README.md`).
+
 These files are **not** licensed under the MIT licence in the repository root,
 which applies only to the port's own source code. They remain the property of
 their copyright holders and are included unmodified (apart from file names and
