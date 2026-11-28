@@ -143,8 +143,21 @@ Playable on desktop **and** phone from the first playable build.
 
 ## Done so far
 
-- Project scaffold (Rust + macroquad, native + wasm), GitHub Pages deploy.
-- `.dlv` level parser, BMP decoder.
-- Earth/tunnel rendering using the original masks, matched to a screenshot of
-  the original game (level viewer).
-- Root cause of the missing earth under Wine identified (double surface lock).
+- Phase 0: Wine fix, unpacking/decompiling pipeline, spec chapters for levels,
+  game loop, Digger, monsters, gold, diamonds/scoring, sprites, bullets,
+  bonuses, menus.
+- Phases 1–4: deterministic simulation at 240 ticks/s, all gameplay systems,
+  Classic mode with its own sprites, original menus/dialogs/passwords/high
+  scores, saved settings, sound effects, live MIDI music.
+- Phase 5: touch layouts (portrait and landscape), pause button, gamepad,
+  vibration, PWA (manifest, offline cache, wake lock, icons from `Digger.ico`).
+- Phase 6: Russian (browser default, toggle; missing RU images assembled from
+  the original RU lettering).
+- Phase 7: replay regression test; menu layout measured against the original.
+
+## Still open
+
+- Real-device testing (iOS Safari, Android Chrome) — needs physical devices.
+- Visual checks against the patched original: sack crush geometry, earth
+  erosion details, exact help-page button positions.
+- Original tick rate: the port uses 240 ticks/s (4 ticks per 60 Hz frame).

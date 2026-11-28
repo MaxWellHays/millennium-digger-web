@@ -13,15 +13,19 @@ graphics, sounds, music and levels.
 
 ## Status
 
-- [x] Original level format (`.dlv`) parser
-- [x] Earth/tunnel rendering using the original mask technique
-- [x] Web build + GitHub Pages deploy
-- [ ] Digger movement and digging
-- [ ] Monsters, gold sacks, bonuses, grenade gun
-- [ ] HUD, menus, high scores, level passwords
-- [ ] Sound effects and music (MIDI)
-- [ ] Touch controls
-- [ ] Russian language switch
+- [x] Original level format, earth/tunnel rendering and digging
+- [x] Digger, monsters (common, digger, weak, gunner), gold sacks, grenade gun
+- [x] All nine bonuses, scoring, lives, Classic / Baby / Cool modes
+- [x] Original HUD, menus, help, dialogs, level passwords (compatible with the original), high scores
+- [x] Sound effects and live MIDI music (synthesized in the browser)
+- [x] Touch controls (portrait: below the game, landscape: on the sides), keyboard, gamepad
+- [x] English and Russian
+- [x] Installable app (PWA): offline play, home-screen icon, screen stays awake
+- [ ] Testing on real phones and tablets (iOS Safari, Android Chrome)
+- [ ] Remaining checks against the original (see `docs/spec/` open questions)
+
+Controls: arrows move, Ctrl/Space fires, Esc opens the exit dialog, P pauses,
+L switches the language on the main menu.
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) for the full plan.
 
