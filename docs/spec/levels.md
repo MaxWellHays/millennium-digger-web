@@ -69,6 +69,9 @@ Meaning of each parameter (timing units, effect): see `bonuses.md` / `monsters.m
 | `0` | tunnel | confirmed |
 | `D` | diamond in earth | confirmed |
 | `g` | gold sack in earth | confirmed |
-| `M` | monster portal (tunnel) | TBD in code |
-| `*` | Digger start (tunnel) | TBD in code |
-| `P`, `B`, `G`, `R` | v1.6 only | TBD |
+| `G` | gold sack with its top side open | code |
+| `*` | Digger start (tunnel) | code |
+| `S` | second start position (unused) | code |
+| `M`, `B`, `R`, `P`, `V` | five kinds of monster portal (spawn points) | code; differences TBD in `monsters.md` |
+
+Exact cell values: see `digger.md`.

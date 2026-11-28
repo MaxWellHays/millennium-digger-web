@@ -9,7 +9,7 @@ unless stated otherwise.
 |---|---|
 | [Levels and game modes](levels.md) | format, parameters, modes done; cell meanings partly |
 | [Game loop, timing, game object](game-loop.md) | timing, tick/draw order, level start done |
-| Digger: movement, digging, death | next |
+| [Digger: field, movement, digging](digger.md) | movement, turning, digging, gun timing, respawn done; death triggers TBD |
 | Monsters | – |
 | Gold sacks | – |
 | Diamonds, scoring | – |

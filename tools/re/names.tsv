@@ -78,3 +78,39 @@
 0x0042aa48	fn_timer_ctor
 0x0042aa34	fn_timer_elapsed_ms
 0x0042aa20	fn_timer_reset
+0x00416430	fn_digger_tick
+0x00415afc	fn_mover_request_turn	Sets pending turn (+0x85) to dir (+0x86) if different from current
+0x00415b20	fn_mover_apply_turn	Keeps moving until grid-aligned, then snaps (vfunc 0x2c) and turns
+0x00416250	fn_digger_enter_cell	Digs current cell according to entry/exit direction; records trail
+0x0041a1ec	fn_field_dig_pass	Open walls of a cell for a pass (prev_dir, new_dir)
+0x0041a35c	fn_field_dig_ahead	Neighbour cell: earth->tunnel, open side facing digger
+0x0041a0b4	fn_field_dig_full	Open a whole cell (portals); erode neighbours
+0x0041a160	fn_field_erode_neighbour
+0x0041a438	fn_field_and_cell
+0x0041a654	fn_level_tunnel_walls	Walls of a '0' cell from neighbours
+0x0041a7e8	fn_field_from_level	Level chars -> cell codes
+0x0041a328	fn_dirs_not_perpendicular
+0x0040ea40	fn_mover_step_left
+0x0040ea9c	fn_mover_step_right
+0x0040eaf4	fn_mover_step_up
+0x0040eb50	fn_mover_step_down
+0x0040eba8	fn_mover_push	Push position by N px in a direction (-1 = opposite of current)
+0x0040fb74	fn_field_rect_free
+0x0040fa54	fn_field_get_cell
+0x0041917c	fn_digfx_ctor	g_obj_4742d0 class
+0x00422174	fn_digfx_add
+0x00416168	fn_digger_vfunc30
+0x004160a4	fn_digger_vfunc08
+0x00416b00	fn_digger_can_move	always true
+0x00416bbc	fn_digger_respawn
+0x00416d00	fn_digger_vfunc40
+0x00416cc0	fn_digger_vfunc3c
+0x004162dc	fn_digger_vfunc2c_snap
+0x00416b08	fn_digger_dtor
+0x00416b34	fn_digger_vfunc04
+0x0042a540	fn_input_left
+0x0042a554	fn_input_right
+0x0042a568	fn_input_up
+0x0042a57c	fn_input_down
+0x0042a590	fn_input_fire2
+0x0042a5a4	fn_input_fire1
