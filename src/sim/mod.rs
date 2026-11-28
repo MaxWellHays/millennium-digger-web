@@ -357,6 +357,43 @@ mod tests {
         }
     }
 
+    /// Deterministic replay: a scripted session must always end in the same
+    /// state. If gameplay changes on purpose, update `EXPECTED` (the test
+    /// prints the new value).
+    #[test]
+    fn replay_is_deterministic() {
+        fn run() -> String {
+            let lv = &levels("def_baby.dlv")[0];
+            let mut w = World::new(lv, 0, false, 0, 5, 2024);
+            let script = [(field::DOWN, 300), (field::RIGHT, 500), (field::UP, 200), (field::LEFT, 400), (field::DOWN, 600)];
+            let mut t = 0;
+            for (dir, n) in script.iter().cycle().take(25) {
+                for i in 0..*n {
+                    w.tick(Input { dir: Some(*dir), fire: (t + i) % 900 == 0 });
+                }
+                t += n;
+            }
+            let mut field_hash: u64 = 1469598103934665603;
+            for y in 0..w.field.h {
+                for x in 0..w.field.w {
+                    field_hash = (field_hash ^ w.field.get(x, y).unwrap() as u64).wrapping_mul(1099511628211);
+                }
+            }
+            format!(
+                "score={} lives={} digger=({:.0},{:.0}) monsters={} sacks={} diamonds={} outcome={:?} field={:x}",
+                w.score, w.lives, w.digger.x, w.digger.y, w.monsters.list.len(), w.sacks.len(), w.diamonds.len(), w.outcome, field_hash
+            )
+        }
+        let a = run();
+        assert_eq!(a, run(), "simulation must be deterministic");
+        const EXPECTED: &str = "score=225 lives=0 digger=(4,324) monsters=0 sacks=10 diamonds=37 outcome=GameOver field=30a28422655b402b";
+        if EXPECTED == "UPDATE_ME" {
+            println!("replay summary: {a}");
+        } else {
+            assert_eq!(a, EXPECTED, "replay summary changed");
+        }
+    }
+
     #[test]
     fn cherry_makes_monsters_weak() {
         let lv = &levels("def_baby.dlv")[0];
