@@ -177,8 +177,111 @@ static BOOL load_real(void)
     return real_create != NULL;
 }
 
+/*
+ * Reverse-engineering aid: if DIGGER_DUMP_DIR is set, write the unpacked main
+ * image (image.bin, mapped at its ImageBase) and the address of every export
+ * of every loaded module (exports.tsv). By the time the game calls
+ * DirectDrawCreate, its packer has already unpacked it.
+ */
+static void dump_for_analysis(void)
+{
+    char dir[MAX_PATH], path[MAX_PATH];
+    if (!GetEnvironmentVariableA("DIGGER_DUMP_DIR", dir, sizeof(dir))) return;
+
+    BYTE *base = (BYTE *)GetModuleHandleA(NULL);
+    IMAGE_NT_HEADERS *nt = (IMAGE_NT_HEADERS *)(base + ((IMAGE_DOS_HEADER *)base)->e_lfanew);
+    DWORD size = nt->OptionalHeader.SizeOfImage, written;
+    wsprintfA(path, "%s\\image.bin", dir);
+    HANDLE f = CreateFileA(path, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, 0, NULL);
+    if (f == INVALID_HANDLE_VALUE) return;
+    for (DWORD off = 0; off < size; off += 0x1000) {
+        static BYTE zero[0x1000];
+        MEMORY_BASIC_INFORMATION mbi;
+        BOOL ok = VirtualQuery(base + off, &mbi, sizeof(mbi)) && mbi.State == MEM_COMMIT &&
+                  !(mbi.Protect & (PAGE_NOACCESS | PAGE_GUARD));
+        WriteFile(f, ok ? base + off : zero, 0x1000, &written, NULL);
+    }
+    CloseHandle(f);
+
+    /* Also dump private memory regions that the image points into (the
+     * packer's API redirection stubs live there). Saved as region_XXXXXXXX.bin. */
+    {
+        BYTE *done[64];
+        int ndone = 0;
+        for (DWORD off = 0; off + 4 <= size; off += 4) {
+            MEMORY_BASIC_INFORMATION mbi;
+            if (!VirtualQuery(base + off, &mbi, sizeof(mbi)) || mbi.State != MEM_COMMIT ||
+                (mbi.Protect & (PAGE_NOACCESS | PAGE_GUARD)))
+                continue;
+            BYTE *p = *(BYTE **)(base + off);
+            if ((DWORD_PTR)p < 0x10000 || (p >= base && p < base + size)) continue;
+            if (!VirtualQuery(p, &mbi, sizeof(mbi)) || mbi.State != MEM_COMMIT || mbi.Type == MEM_IMAGE ||
+                (mbi.Protect & (PAGE_NOACCESS | PAGE_GUARD)))
+                continue;
+            /* only regions referenced from the import table area */
+            if (off < 0x7f000 || off >= 0x81000) continue;
+            BYTE *rb = (BYTE *)mbi.AllocationBase;
+            int seen = 0;
+            for (int i = 0; i < ndone; i++) seen |= done[i] == rb;
+            if (seen || ndone >= 64) continue;
+            done[ndone++] = rb;
+            /* dump the whole allocation */
+            BYTE *q = rb;
+            wsprintfA(path, "%s\\region_%08lx.bin", dir, (unsigned long)(DWORD_PTR)rb);
+            HANDLE rf = CreateFileA(path, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, 0, NULL);
+            if (rf == INVALID_HANDLE_VALUE) continue;
+            while (VirtualQuery(q, &mbi, sizeof(mbi)) && mbi.AllocationBase == rb) {
+                if (mbi.State == MEM_COMMIT && !(mbi.Protect & (PAGE_NOACCESS | PAGE_GUARD)))
+                    WriteFile(rf, q, mbi.RegionSize, &written, NULL);
+                else
+                    for (SIZE_T z = 0; z < mbi.RegionSize; z += 0x1000) {
+                        static BYTE zero[0x1000];
+                        WriteFile(rf, zero, 0x1000, &written, NULL);
+                    }
+                q += mbi.RegionSize;
+            }
+            CloseHandle(rf);
+        }
+    }
+
+    wsprintfA(path, "%s\\exports.tsv", dir);
+    f = CreateFileA(path, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, 0, NULL);
+    if (f == INVALID_HANDLE_VALUE) return;
+    /* Walk the address space and parse every mapped PE image. */
+    BYTE *addr = NULL;
+    MEMORY_BASIC_INFORMATION mbi;
+    while (VirtualQuery(addr, &mbi, sizeof(mbi))) {
+        BYTE *m = (BYTE *)mbi.AllocationBase;
+        if (m == mbi.BaseAddress && mbi.State == MEM_COMMIT && mbi.Type == MEM_IMAGE && m != base &&
+            ((IMAGE_DOS_HEADER *)m)->e_magic == IMAGE_DOS_SIGNATURE) {
+            IMAGE_NT_HEADERS *mn = (IMAGE_NT_HEADERS *)(m + ((IMAGE_DOS_HEADER *)m)->e_lfanew);
+            IMAGE_DATA_DIRECTORY dd = mn->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_EXPORT];
+            if (mn->Signature == IMAGE_NT_SIGNATURE && dd.VirtualAddress) {
+                IMAGE_EXPORT_DIRECTORY *ed = (IMAGE_EXPORT_DIRECTORY *)(m + dd.VirtualAddress);
+                DWORD *funcs = (DWORD *)(m + ed->AddressOfFunctions);
+                DWORD *names = (DWORD *)(m + ed->AddressOfNames);
+                WORD *ords = (WORD *)(m + ed->AddressOfNameOrdinals);
+                const char *dll = (const char *)(m + ed->Name);
+                for (DWORD i = 0; i < ed->NumberOfNames; i++) {
+                    DWORD rva = funcs[ords[i]];
+                    if (rva >= dd.VirtualAddress && rva < dd.VirtualAddress + dd.Size) continue;
+                    char line[512];
+                    int n = wsprintfA(line, "0x%08lx\t%s!%s\n", (unsigned long)(DWORD_PTR)(m + rva), dll,
+                                      (const char *)(m + names[i]));
+                    WriteFile(f, line, n, &written, NULL);
+                }
+            }
+        }
+        addr = (BYTE *)mbi.BaseAddress + mbi.RegionSize;
+        if ((DWORD_PTR)addr >= 0x7fff0000) break;
+    }
+    CloseHandle(f);
+}
+
 HRESULT WINAPI DirectDrawCreate(GUID *guid, LPDIRECTDRAW *dd, IUnknown *outer)
 {
+    static BOOL dumped;
+    if (!dumped) { dumped = TRUE; dump_for_analysis(); }
     if (!load_real()) return DDERR_GENERIC;
     HRESULT hr = real_create(guid, dd, outer);
     if (SUCCEEDED(hr) && dd && *dd) {
