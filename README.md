@@ -41,10 +41,11 @@ with all file names lowercased (web servers are case-sensitive).
 Russian CD release v1.02 (2000). `assets/extra/ru-v1.02/` keeps files that
 exist only in the Russian release, for reference.
 
-## Credits and copyright
+## Licence and copyright
 
-Millennium Digger © 2000–2001 Alawar Entertainment. Original team:
-Andrey Elyseev (manager), Rustam Faizullin (programming), Bulat Dautov (graphics).
-The original assets in `assets/` belong to their copyright holders and are
-included here for preservation; this is a non-commercial fan project.
-The port's source code is MIT licensed (see `LICENSE`); that licence does not cover the original assets.
+- **Source code** (everything outside `assets/`): MIT licence, see [`LICENSE`](LICENSE).
+- **Game assets** (`assets/`): Millennium Digger © 2000–2001 Alawar Entertainment.
+  They are **not** covered by the MIT licence; see [`assets/NOTICE.md`](assets/NOTICE.md).
+
+Original team: Andrey Elyseev (manager), Rustam Faizullin (programming),
+Bulat Dautov (graphics). This is a non-commercial fan project.
