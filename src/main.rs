@@ -44,15 +44,14 @@ struct Sprites {
 
 struct LoadedLevel {
     level: Level,
-    dug: Vec<bool>,
-    cells: Vec<Texture2D>,
+    field: earth::Field,
+    tiles: Vec<Texture2D>,
 }
 
 async fn load_level(level: &Level, masks: &[Vec<bool>]) -> LoadedLevel {
     let texture = load_bitmap(&format!("textures/{}", level.texture())).await;
-    let cells = earth::compose_cells(&texture, masks).iter().map(to_texture).collect();
-    let dug = level.cells.iter().map(|c| c.is_open()).collect();
-    LoadedLevel { level: level.clone(), dug, cells }
+    let tiles = earth::compose_tiles(&texture, masks).iter().map(to_texture).collect();
+    LoadedLevel { level: level.clone(), field: earth::Field::from_level(level), tiles }
 }
 
 fn window_conf() -> Conf {
@@ -80,7 +79,11 @@ async fn main() {
         gold: to_texture(&load_bitmap("image/gold.bmp").await.with_color_key(key)),
     };
 
-    let mut index = 0usize;
+    // Native dev convenience: `cargo run -- <level number>`.
+    let mut index = std::env::args()
+        .nth(1)
+        .and_then(|a| a.parse::<usize>().ok())
+        .map_or(0, |n| n.saturating_sub(1).min(levels.len() - 1));
     let mut current = load_level(&levels[index], &masks).await;
     let mut scroll = vec2(0.0, 0.0);
     let mut last_touch: Option<Vec2> = None;
@@ -144,8 +147,7 @@ async fn main() {
                 if p.x < -(CELL as f32) || p.y < HUD_H - CELL as f32 || p.x > VIEW_W || p.y > VIEW_H {
                     continue;
                 }
-                let v = earth::cell_variant(lvl, &current.dug, x, y);
-                draw_texture(&current.cells[v], p.x, p.y, WHITE);
+                draw_texture(&current.tiles[current.field.tile(x, y)], p.x, p.y, WHITE);
                 let frame = |tex: &Texture2D, sx: f32, sy: f32| {
                     draw_texture_ex(tex, p.x, p.y, WHITE, DrawTextureParams {
                         source: Some(Rect::new(sx, sy, CELL as f32, CELL as f32)),

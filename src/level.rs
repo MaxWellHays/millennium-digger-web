@@ -31,7 +31,8 @@ pub enum Cell {
     /// `*` – Digger start position (tunnel).
     DiggerStart,
     /// Characters only seen in v1.6 levels (`P`, `B`, `G`, `R`) – meaning still
-    /// to be reverse-engineered.
+    /// to be reverse-engineered. `P` replaces `0` (tunnel) cells of the v1.02
+    /// levels, so it is a tunnel cell carrying some object.
     Special(char),
 }
 
@@ -50,7 +51,7 @@ impl Cell {
 
     /// Whether this cell starts out dug (no earth drawn over it).
     pub fn is_open(self) -> bool {
-        matches!(self, Cell::Tunnel | Cell::MonsterSpawn | Cell::DiggerStart)
+        matches!(self, Cell::Tunnel | Cell::MonsterSpawn | Cell::DiggerStart | Cell::Special('P'))
     }
 }
 
