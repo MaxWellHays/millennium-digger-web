@@ -180,7 +180,8 @@ pub async fn start_session(assets: &Assets, mode: u8, index: usize, score: i32, 
     let classic = mode == 2;
     let seed = (macroquad::miniquad::date::now() * 1000.0) as u32 ^ (index as u32).wrapping_mul(2_654_435_761);
     let world = World::new(&levels[index], index as i32, classic, score, lives, seed);
-    let tex_name = format!("textures/{}", if classic { "00.bmp".to_string() } else { world.params.texture.clone() });
+    // Classic uses its own nine earth textures, one per level in turn.
+    let tex_name = if classic { format!("classic/fon{}.bmp", index % 9) } else { format!("textures/{}", world.params.texture) };
     let texture = match crate::assets::load_bitmap(&tex_name).await {
         Ok(b) => b,
         Err(_) => crate::assets::load_bitmap("textures/00.bmp").await.expect("default texture"),

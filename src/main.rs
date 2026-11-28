@@ -107,7 +107,7 @@ fn present(target: &RenderTarget, rect: Rect) {
 #[macroquad::main(window_conf)]
 async fn main() {
     let ui_total = ui::FILES.len();
-    let base_total = 32 + 3 + 28 + assets::ALL_SOUNDS.len();
+    let base_total = 32 + 3 + 28 + 13 + assets::ALL_SOUNDS.len();
     let mut last = 0.0;
     let assets = match assets::load(|done, _| {
         let now = get_time();

@@ -66,7 +66,23 @@ impl Sheet {
     }
 }
 
+/// Classic mode's own sprites (`data/classic/`).
+pub struct ClassicSprites {
+    pub digger: Sheet,
+    pub digger_dead: Sheet,
+    pub monsters: [Sheet; 3],
+    pub crystal: Sheet,
+    pub sack_rest: Sheet,
+    pub sack_wobble: Sheet,
+    pub sack_fall: Sheet,
+    pub gold: Sheet,
+    pub bullet: Sheet,
+    pub expl: Sheet,
+    pub cherry: Sheet,
+}
+
 pub struct Assets {
+    pub classic: ClassicSprites,
     pub masks: Vec<Vec<bool>>,
     pub level_files: HashMap<String, String>,
     pub digger: Sheet,
@@ -131,7 +147,7 @@ pub const ALL_SOUNDS: [Sound; 16] = [
 pub async fn load(mut progress: impl FnMut(usize, usize)) -> Result<Assets, String> {
     let key = [0u8, 0, 0];
     let sheet = |b: Bitmap, w: u32, h: u32| Sheet::new(&b.with_color_key(key), w, h);
-    let total = 32 + 3 + 28 + ALL_SOUNDS.len();
+    let total = 32 + 3 + 28 + 13 + ALL_SOUNDS.len();
     let mut done = 0;
     let mut tick = |p: &mut dyn FnMut(usize, usize)| {
         done += 1;
@@ -186,6 +202,27 @@ pub async fn load(mut progress: impl FnMut(usize, usize)) -> Result<Assets, Stri
         bonus.push(sheet(img!(name), 40, 40));
     }
 
+    macro_rules! cimg {
+        ($name:expr) => {{
+            let b = load_bitmap(&format!("classic/{}.bmp", $name)).await?;
+            tick(&mut progress);
+            b
+        }};
+    }
+    let classic = ClassicSprites {
+        digger: sheet(cimg!("digger"), 40, 40),
+        digger_dead: sheet(cimg!("ddead_1"), 40, 40),
+        monsters: [sheet(cimg!("monst_1"), 40, 40), sheet(cimg!("monst_2"), 40, 40), sheet(cimg!("monst_3"), 40, 40)],
+        crystal: sheet(cimg!("crystal1"), 40, 40),
+        sack_rest: sheet(cimg!("dollar"), 40, 40),
+        sack_wobble: sheet(cimg!("dollar2"), 40, 40),
+        sack_fall: sheet(cimg!("dollar3"), 40, 40),
+        gold: sheet(cimg!("gold"), 40, 40),
+        bullet: sheet(cimg!("bullet"), 40, 40),
+        expl: sheet(cimg!("expl"), 40, 40),
+        cherry: sheet(cimg!("cherry"), 40, 40),
+    };
+
     let mut sounds = HashMap::new();
     for s in ALL_SOUNDS {
         let bytes = load_bytes(&format!("sounds/{}.wav", sound_file(s))).await?;
@@ -196,6 +233,7 @@ pub async fn load(mut progress: impl FnMut(usize, usize)) -> Result<Assets, Stri
     }
 
     Ok(Assets {
+        classic,
         masks,
         level_files,
         digger,
