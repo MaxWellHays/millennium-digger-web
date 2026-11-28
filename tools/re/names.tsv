@@ -178,3 +178,13 @@
 0x0046db8c	g_snd_gold_bump
 0x0046db90	g_snd_bonus_begin
 0x0046db94	g_snd_monstr_conversion
+0x0041e850	fn_dbullet_tick	Digger grenade tick
+0x0041ec5c	fn_dbullet_vfunc28
+0x0041e66c	fn_dbullet_ctor	Digger grenade (vtable 0x46d370)
+0x0041e578	fn_bullet_base_ctor	speed 2 px/tick, 40x40
+0x0041f098	fn_mbullet_ctor	Monster bullet (vtable 0x46d338), sound fire_gun
+0x0041f454	fn_mbullet_vfunc28
+0x0041f960	fn_bullets_fire_digger
+0x0041f9d0	fn_bullets_fire_monster
+0x00412888	fn_game_base_ctor	lives 5
+0x004127b4	fn_level_defaults

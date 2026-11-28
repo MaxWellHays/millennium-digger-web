@@ -13,7 +13,7 @@ unless stated otherwise.
 | [Monsters](monsters.md) | kinds, spawning, AI, transformations, collisions done |
 | [Gold sacks](gold.md) | states, pushing, falling, piles, collisions, sound map done |
 | [Diamonds and scoring](diamonds-scoring.md) | pickup, level complete, score table done |
-| Grenade gun and bullets | – |
+| [Grenade gun and bullets](bullets.md) | firing, flight, explosions, monster shots done |
 | Bonuses | – |
 | [Sprite sheets](sprites.md) | layouts done; variant rules TBD |
 | HUD | – |
