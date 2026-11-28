@@ -1,0 +1,15 @@
+BONUS_BEGIN.WAV  - ПОЯВЛЕНИЕ БОНУСА
+DIG_DIAMOND.WAV  - СЪЕДАНИЕ АЛМАЗА
+DIG_KILL.WAV     - СМЕРТЬ ДИГГЕРА
+DIG_STEP.WAV     - ШАГ ДИГГЕРА 
+DIG_VICTORY.WAV  - ПОБЕДА
+DIG_BONUS.WAV    - СЪЕДАНИЕ БОНУСА
+EXPLODE.WAV      - ВЗРЫВ     
+FIRE_BEGIN.WAV   - ВЫСТРЕЛ  
+FIRE_PLAY.WAV    - ПОЛЕТ 
+GOLD_BUMP.WAV    - ПАДЕНИЕ ЗОЛОТА
+GOLD0.WAV        - ЗОЛОТО
+M_CLICK.WAV      - 
+M_SELECT.WAV     - 
+MONSTR_BEGIN.WAV - ПОЯВЛЕНИЕ МОНСТРА
+MONSTR_END.WAV   - СМЕРТЬ МОНСТРА 

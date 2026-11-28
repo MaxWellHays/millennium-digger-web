@@ -1,0 +1,22 @@
+[package]
+name = "millennium-digger"
+version = "0.1.0"
+edition = "2024"
+description = "Browser (WebAssembly) port of Millennium Digger: The Artful Machine (Alawar, 2000)"
+license = "MIT"
+
+[dependencies]
+macroquad = "0.4.16"
+
+# Keep debug builds light (machine build-safety rules: avoid huge debug binaries).
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+opt-level = 2
+
+# Small, fast wasm for the web build. No LTO by default; enable in CI if needed.
+[profile.release]
+opt-level = "s"
+panic = "abort"
