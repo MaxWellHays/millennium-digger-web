@@ -12,10 +12,10 @@ unless stated otherwise.
 | [Digger: field, movement, digging](digger.md) | movement, turning, digging, gun timing, respawn done; death triggers TBD |
 | [Monsters](monsters.md) | kinds, spawning, AI, transformations, collisions done |
 | [Gold sacks](gold.md) | states, pushing, falling, piles, collisions, sound map done |
-| Diamonds, scoring | – |
+| [Diamonds and scoring](diamonds-scoring.md) | pickup, level complete, score table done |
 | Grenade gun and bullets | – |
 | Bonuses | – |
-| Sprite sheets and animation | – |
+| [Sprite sheets](sprites.md) | layouts done; variant rules TBD |
 | HUD | – |
 | Menus, passwords, high scores, settings | – |
 | Sound and music triggers | – |
